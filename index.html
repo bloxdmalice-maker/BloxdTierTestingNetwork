@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<title>BLOXD TIERTESTING NETWORK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#090d16;--panel:#111927;--panel2:#151f30;
+ --line:#263449;--text:#edf3ff;--muted:#91a0b6;
+ --yellow:#f6c453;--orange:#f28b36;--blue:#5b9dff;
+ --green:#4ed6a0;--red:#ff6878;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+header{height:76px;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 5%;position:sticky;top:0;background:#090d16ed;
+ backdrop-filter:blur(14px);z-index:20}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;
+ letter-spacing:1px}
+.logo{width:40px;height:40px;border-radius:12px;
+ display:grid;place-items:center;color:#111;background:linear-gradient(135deg,#ffe18a,#ed922e);
+ font-weight:1000;font-size:19px}
+.brand small{display:block;color:var(--muted);font-size:10px;
+ letter-spacing:2px;margin-top:3px}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);
+ color:var(--text);padding:11px 16px;border-radius:10px;
+ font-weight:750;transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--yellow)}
+.btn.primary{background:linear-gradient(110deg,#f7d16b,#ed9239);
+ color:#17120a;border:0}
+.btn.discord{background:#5865f2;border:0;color:white}
+.iconbtn{width:42px;height:42px;font-size:21px}
+.menu{display:none;position:absolute;right:5%;top:67px;
+ background:var(--panel);border:1px solid var(--line);
+ padding:10px;border-radius:14px;min-width:210px;box-shadow:0 20px 50px #0009}
+.menu button{display:block;width:100%;text-align:left;margin:3px 0;
+ background:transparent;border:0;color:var(--text);padding:12px;border-radius:8px}
+.menu button:hover{background:var(--panel2)}
+main{max-width:1250px;margin:auto;padding:35px 22px 70px}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{padding:65px 35px;border:1px solid #34435b;border-radius:24px;
+ background:radial-gradient(ellipse at 85% 10%,#62451d55,transparent 38%),
+ linear-gradient(135deg,#172338,#0d1421 65%);
+ position:relative;overflow:hidden}
+.eyebrow{color:var(--yellow);font-size:12px;font-weight:900;
+ letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(34px,6vw,65px);line-height:1.05;margin:18px 0}
+.hero p{color:var(--muted);max-width:650px;line-height:1.8}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.section{margin-top:34px}
+.section-head{display:flex;align-items:center;justify-content:space-between;
+ gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-size:23px;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:20px}
+.stat{font-size:28px;font-weight:900;color:var(--yellow);margin-top:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab{border:1px solid var(--line);background:var(--panel);
+ color:var(--muted);padding:10px 14px;border-radius:9px;font-weight:750}
+.tab.active{background:#3a2e1b;color:var(--yellow);border-color:#a77b37}
+.search{width:100%;max-width:300px;background:var(--panel);
+ border:1px solid var(--line);color:var(--text);padding:12px;
+ border-radius:10px;outline:none}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:15px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+tr:last-child td{border-bottom:0}
+.player{display:flex;align-items:center;gap:11px;font-weight:800}
+.avatar{width:37px;height:37px;border-radius:10px;object-fit:cover;
+ background:#263449}
+.rank{font-weight:900;color:var(--muted)}
+.rank.gold{color:#ffd66b}.rank.silver{color:#cbd7e8}.rank.bronze{color:#d99a69}
+.pill{display:inline-block;padding:6px 9px;border-radius:7px;
+ background:#202c40;color:#bcd3f4;font-size:11px;font-weight:900}
+.tier{background:#49381d;color:#ffdb80}
+.points{font-weight:900;color:var(--yellow)}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.podium-card{text-align:center;padding:25px 12px;border-radius:16px;
+ background:linear-gradient(160deg,#202b3d,#111927);border:1px solid var(--line)}
+.podium-card:nth-child(1){border-color:#9d7737}
+.podium-card .place{font-size:26px;font-weight:1000;color:var(--yellow)}
+.podium-card img{width:60px;height:60px;border-radius:50%;object-fit:cover;margin:12px auto}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:12px;color:var(--muted);font-weight:800}
+.field input,.field select,.field textarea{
+ background:#0c1421;border:1px solid var(--line);color:var(--text);
+ border-radius:9px;padding:12px;min-width:0;width:100%}
+.field textarea{min-height:75px}
+.full{grid-column:1/-1}
+.notice{padding:14px;border:1px solid var(--line);border-radius:10px;
+ color:var(--muted);line-height:1.6}
+.profile-card{display:flex;gap:18px;align-items:center}
+.profile-card img{width:76px;height:76px;border-radius:18px;object-fit:cover}
+.empty{text-align:center;padding:38px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:25px 5%;
+ color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;
+ z-index:50;place-items:center;padding:18px}
+.modal-bg.show{display:grid}
+.modal{width:min(440px,100%);background:var(--panel);
+ border:1px solid var(--line);border-radius:18px;padding:24px}
+.modal h2{margin-bottom:18px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#202c40;border:1px solid var(--line);padding:13px 18px;
+ border-radius:10px;z-index:90;display:none;max-width:90%;text-align:center}
+.loading{opacity:.6;pointer-events:none}
+@media(max-width:760px){
+ header{padding:0 16px;height:66px}
+ .brand{font-size:13px}.brand small{font-size:9px}
+ .header-actions .desktop{display:none}
+ main{padding:22px 14px 50px}
+ .hero{padding:40px 22px}
+ .grid{grid-template-columns:1fr}
+ .podium{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="#" onclick="showPage('home')">
+  <span class="logo">B</span>
+  <span>BLOXD TIERTESTING NETWORK<small>BTN • PLAYER RANKINGS</small></span>
+ </a>
+ <div class="header-actions">
+  <button class="btn discord desktop" onclick="joinDiscord()">Discord</button>
+  <button class="btn iconbtn" onclick="toggleMenu()">☰</button>
+ </div>
+ <nav class="menu" id="menu">
+  <button onclick="showPage('home')">⌂ Home</button>
+  <button onclick="showPage('leaderboard')">♛ Leaderboard</button>
+  <button onclick="showPage('profiles')">♙ Profiles</button>
+  <button onclick="showPage('testers')">✓ Our Testers</button>
+  <button onclick="showPage('retired')">◷ Retired</button>
+  <button onclick="showPage('blacklist')">⊘ Blacklist</button>
+  <button onclick="showPage('information')">ⓘ Information</button>
+  <button id="menuProfile" onclick="showPage('myprofile')" hidden>My Profile</button>
+  <button id="menuLogin" onclick="loginDiscord()">Login with Discord</button>
+  <button onclick="showPage('owner')">⚙ Owner Panel</button>
+  <button onclick="joinDiscord()">Join Our Discord ↗</button>
+ </nav>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="eyebrow">Bloxd PvP • Competitive Tier Network</div>
+  <h1>PROVE YOUR<br><span style="color:var(--yellow)">SKILL.</span></h1>
+  <p>Welcome to Bloxd TierTesting Network. Explore player rankings, discover verified testers and follow the competitive scene across every gamemode.</p>
+  <div class="hero-actions">
+   <button class="btn primary" onclick="showPage('leaderboard')">View Leaderboard →</button>
+   <button class="btn discord" onclick="joinDiscord()">Join Our Discord</button>
+   <button class="btn" id="heroLogin" onclick="loginDiscord()">Login with Discord</button>
+   <button class="btn" id="heroProfile" onclick="showPage('myprofile')" hidden>My Profile</button>
+  </div>
+ </div>
+ <div class="section">
+  <div class="section-head"><h2>Network Overview</h2><span class="small">LIVE DATABASE</span></div>
+  <div class="grid">
+   <div class="panel"><div class="muted">Registered Players</div><div class="stat" id="statPlayers">—</div></div>
+   <div class="panel"><div class="muted">Ranked Players</div><div class="stat" id="statRanked">—</div></div>
+   <div class="panel"><div class="muted">Verified Testers</div><div class="stat" id="statTesters">—</div></div>
+  </div>
+ </div>
+ <div class="section panel">
+  <div class="section-head"><h2>About BTN</h2><span class="pill">COMPETITIVE NETWORK</span></div>
+  <p class="muted" style="line-height:1.8">BTN is a community-driven Bloxd.io tier testing network. Rankings are managed through tier results and points. Testers are selected and managed by the network owner.</p>
+  <button class="btn" onclick="showPage('information')">Learn More →</button>
+ </div>
+</section>
+
+<section class="page" id="leaderboard">
+ <div class="eyebrow">Competitive Rankings</div>
+ <h1 style="font-size:42px">Leaderboard</h1>
+ <p class="muted">Overall rankings, gamemode rankings and retired players.</p>
+ <div class="tabs" id="boardTabs"></div>
+ <div class="section-head">
+  <h2 id="boardTitle">Overall</h2>
+  <input class="search" id="boardSearch" placeholder="Search player..." oninput="renderBoard()">
+ </div>
+ <div id="podium" class="podium"></div>
+ <div class="table-wrap section">
+  <table><thead><tr><th>Rank</th><th>Player</th><th>Tier / Title</th><th>Points</th></tr></thead>
+  <tbody id="boardRows"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table>
+ </div>
+</section>
+
+<section class="page" id="profiles">
+ <div class="eyebrow">Community</div><h1 style="font-size:42px">Player Profiles</h1>
+ <p class="muted">Browse registered players and their achievements.</p>
+ <input class="search" id="profileSearch" placeholder="Search username..." oninput="renderProfiles()">
+ <div class="grid section" id="profileGrid"></div>
+</section>
+
+<section class="page" id="testers">
+ <div class="eyebrow">Network Staff</div><h1 style="font-size:42px">Our Testers</h1>
+ <p class="muted">Players selected to test specific gamemodes.</p>
+ <div class="grid section" id="testerGrid"></div>
+</section>
+
+<section class="page" id="retired">
+ <div class="eyebrow">Hall of Recognition</div><h1 style="font-size:42px">Retired Players</h1>
+ <p class="muted">Former ranked players who are now retired.</p>
+ <div class="grid section" id="retiredGrid"></div>
+</section>
+
+<section class="page" id="blacklist">
+ <div class="eyebrow">Network Records</div><h1 style="font-size:42px">Blacklist</h1>
+ <p class="muted">Players listed by network management.</p>
+ <div class="grid section" id="blacklistGrid"></div>
+</section>
+
+<section class="page" id="information">
+ <div class="eyebrow">About the Network</div><h1 style="font-size:42px">Information</h1>
+ <div class="grid section">
+  <div class="panel"><h2>Tier Titles</h2><p class="muted">HT1 – LT1</p><span class="pill tier">Combat Grandmaster</span><p class="muted">HT2 – LT2</p><span class="pill tier">Combat Master</span><p class="muted">HT3 – LT3</p><span class="pill tier">Combat Ace</span><p class="muted">HT4 – LT4</p><span class="pill tier">Combat Specialist</span><p class="muted">HT5 – LT5</p><span class="pill tier">Combat Cadet</span><p class="muted">No tier: Rookie</p></div>
+  <div class="panel"><h2>Tester Requirements</h2>
+   <p class="muted">Sword — LT2</p><p class="muted">Pot — LT2</p><p class="muted">SkyWars — HT3</p><p class="muted">BedWars — LT3</p><p class="muted">Mace — HT3</p><p class="muted">Cart — HT3</p><p class="muted">Crystal — HT3</p><p class="muted">Soup — LT2</p><p class="muted">Hole — HT3</p><p class="muted">Enchanted — LT2 to HT2</p><p class="muted">UHC — HT3 to LT3</p>
+  </div>
+  <div class="panel"><h2>Points System</h2><p class="muted">Points are manually assigned by the owner. Each player can receive up to 500 points per gamemode. Overall points are the sum of all 11 gamemodes.</p></div>
+  <div class="panel"><h2>Ranking System</h2><p class="muted">Top 3 positions are manually assigned. Positions 4 onwards are sorted automatically by points, with tier strength used to break ties.</p></div>
+ </div>
+</section>
+
+<section class="page" id="myprofile">
+ <div class="eyebrow">Your Account</div><h1 style="font-size:42px">My Profile</h1>
+ <div id="myProfileBox" class="panel">Login with Discord to view your profile.</div>
+</section>
+
+<section class="page" id="owner">
+ <div class="eyebrow">Administration</div><h1 style="font-size:42px">Owner Panel</h1>
+ <div id="ownerLoginBox" class="panel">
+  <h2>Owner Authentication</h2><p class="muted">Enter the private owner panel password.</p>
+  <div class="field" style="max-width:400px;margin:18px 0">
+   <label>Owner Password</label><input type="password" id="ownerPassword" placeholder="Enter password">
+  </div>
+  <button class="btn primary" onclick="ownerLogin()">Unlock Owner Panel</button>
+ </div>
+ <div id="ownerDashboard" hidden>
+  <div class="section-head"><h2>Manage Players</h2><button class="btn" onclick="ownerLogout()">Lock Panel</button></div>
+  <div class="panel">
+   <div class="form-grid">
+    <div class="field full"><label>Player</label><select id="managePlayer"></select></div>
+    <div class="field"><label>Gamemode</label><select id="manageMode"></select></div>
+    <div class="field"><label>Tier</label><select id="manageTier"><option value="">No Tier</option><option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option><option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option><option>HT5</option><option>LT5</option></select></div>
+    <div class="field"><label>Points (0–500)</label><input id="managePoints" type="number" min="0" max="500" value="0"></div>
+    <div class="field"><label>Leaderboard</label><select id="manageBoard"><option value="overall">Overall</option></select></div>
+    <div class="field"><label>Top 3 Position</label><select id="managePosition"><option value="1">Top 1</option><option value="2">Top 2</option><option value="3">Top 3</option></select></div>
+    <div class="field full"><label>Blacklist Reason</label><input id="manageReason" placeholder="Reason (if blacklisting)"></div>
+   </div>
+   <div class="tabs">
+    <button class="btn primary" onclick="manageAction('set_tier')">Set Tier</button>
+    <button class="btn" onclick="manageAction('remove_tier')">Remove Tier</button>
+    <button class="btn primary" onclick="manageAction('set_points')">Save Points</button>
+    <button class="btn primary" onclick="manageAction('set_top3')">Set Top 3</button>
+    <button class="btn" onclick="manageAction('remove_top3')">Remove Top 3</button>
+    <button class="btn primary" onclick="manageAction('set_retired',{enabled:true})">Mark Retired</button>
+    <button class="btn" onclick="manageAction('set_retired',{enabled:false})">Unretire</button>
+    <button class="btn primary" onclick="manageAction('set_blacklist',{enabled:true})">Blacklist</button>
+    <button class="btn" onclick="manageAction('set_blacklist',{enabled:false})">Remove Blacklist</button>
+   </div>
+  </div>
+  <div class="panel section">
+   <h2>Tester Management</h2>
+   <div class="field" style="margin:14px 0"><label>Testing Gamemodes (select multiple with Ctrl)</label><select id="testerModes" multiple size="6"></select></div>
+   <button class="btn primary" onclick="manageAction('set_tester',{enabled:true})">Add / Update Tester</button>
+   <button class="btn" onclick="manageAction('set_tester',{enabled:false})">Remove Tester</button>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <span>© 2026 BLOXD TIERTESTING NETWORK</span>
+ <span>Managed by <a href="https://youtube.com/@BloxdMalice" target="_blank" style="color:var(--yellow)">BloxdMalice</a></span>
+</footer>
+
+<div class="modal-bg" id="loginModal">
+ <div class="modal"><h2>Login with Discord</h2><p class="muted">Sign in to create your BTN player profile.</p><button class="btn discord" onclick="loginDiscord()">Continue with Discord</button><button class="btn" onclick="closeLogin()" style="float:right">Close</button></div>
+</div>
+<div class="toast" id="toast"></div>
+</body>
+</html>
+
+<script>
+/* =========================================
+   BTN WEBSITE - SUPABASE CONFIGURATION
+========================================= */
+
+const SUPABASE_URL = "https://qtkcrjrdzgniscxoidrj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PNfYUO-tQ7oL6YUCSjQXAQ_ZMQDFC9y";
+const DISCORD_LINK = "https://discord.gg/25HDrxvkwt";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const MODES = [
+ "Sword","Pot","SkyWars","BedWars","Mace","Cart",
+ "Crystal","Soup","Hole","Enchanted","UHC"
+];
+
+const TIERS = ["HT1","LT1","HT2","LT2","HT3","LT3","HT4","LT4","HT5","LT5"];
+
+const TIER_TITLES = {
+ HT1:"Combat Grandmaster",LT1:"Combat Grandmaster",
+ HT2:"Combat Master",LT2:"Combat Master",
+ HT3:"Combat Ace",LT3:"Combat Ace",
+ HT4:"Combat Specialist",LT4:"Combat Specialist",
+ HT5:"Combat Cadet",LT5:"Combat Cadet"
+};
+
+let currentUser = null;
+let currentProfile = null;
+let ownerToken = null;
+let boardMode = "overall";
+
+let players = [];
+let gamemodes = [];
+let tiers = [];
+let points = [];
+let testers = [];
+let retired = [];
+let blacklist = [];
+let top3 = [];
+
+/* =========================================
+   GENERAL HELPERS
+========================================= */
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",3500);
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function avatar(p){
+ return p?.avatar_url ||
+ "https://cdn.discordapp.com/embed/avatars/0.png";
+}
+
+function playerName(id){
+ return players.find(p=>p.id===id)?.username || "Unknown Player";
+}
+
+function playerAvatar(id){
+ return avatar(players.find(p=>p.id===id));
+}
+
+function modeId(name){
+ return gamemodes.find(m=>m.name===name)?.id;
+}
+
+function titleFor(tier){
+ return TIER_TITLES[tier] || "Rookie";
+}
+
+function tierScore(tier){
+ const index=TIERS.indexOf(tier);
+ return index<0?999:index;
+}
+
+function playerTier(id,gmId){
+ return tiers.find(t=>t.player_id===id && Number(t.gamemode_id)===Number(gmId))?.tier || null;
+}
+
+function playerPoints(id,gmId){
+ return Number(points.find(p=>p.player_id===id &&
+ Number(p.gamemode_id)===Number(gmId))?.points || 0);
+}
+
+function overallPoints(id){
+ return points.filter(p=>p.player_id===id)
+ .reduce((sum,p)=>sum+Number(p.points||0),0);
+}
+
+function bestTier(id){
+ const list=tiers.filter(t=>t.player_id===id);
+ if(!list.length)return null;
+ return list.map(t=>t.tier).sort((a,b)=>tierScore(a)-tierScore(b))[0];
+}
+
+function hasAnyTier(id){
+ return tiers.some(t=>t.player_id===id);
+}
+
+function activePlayers(){
+ const retiredIds=new Set(retired.map(r=>r.player_id));
+ return players.filter(p=>hasAnyTier(p.id)&&!retiredIds.has(p.id));
+}
+
+function getPlayerTierTitle(id,gmId){
+ const t=gmId?playerTier(id,gmId):bestTier(id);
+ return titleFor(t);
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=document.getElementById(page);
+ if(target)target.classList.add("active");
+ document.getElementById("menu").style.display="none";
+
+ if(page==="leaderboard")renderBoard();
+ if(page==="profiles")renderProfiles();
+ if(page==="testers")renderTesters();
+ if(page==="retired")renderRetired();
+ if(page==="blacklist")renderBlacklist();
+ if(page==="myprofile")renderMyProfile();
+ if(page==="owner")refreshOwnerPlayers();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function toggleMenu(){
+ const m=document.getElementById("menu");
+ m.style.display=m.style.display==="block"?"none":"block";
+}
+
+function joinDiscord(){
+ window.open(DISCORD_LINK,"_blank","noopener");
+}
+
+function closeLogin(){
+ document.getElementById("loginModal").classList.remove("show");
+}
+
+/* =========================================
+   DISCORD AUTHENTICATION
+========================================= */
+
+async function loginDiscord(){
+ const {error}=await sb.auth.signInWithOAuth({
+  provider:"discord",
+  options:{
+   redirectTo:window.location.origin,
+   scopes:"identify"
+  }
+ });
+ if(error)toast("Discord login error: "+error.message);
+}
+
+async function logoutDiscord(){
+ await sb.auth.signOut();
+ currentUser=null;
+ currentProfile=null;
+ updateLoginUI();
+ showPage("home");
+ toast("Logged out.");
+}
+
+async function loadAuth(){
+ const {data,error}=await sb.auth.getSession();
+ if(error)console.error(error);
+ currentUser=data.session?.user||null;
+ if(currentUser){
+  await ensureProfile();
+ }
+ updateLoginUI();
+
+ sb.auth.onAuthStateChange(async(event,session)=>{
+  currentUser=session?.user||null;
+  if(currentUser){
+   await ensureProfile();
+  }else{
+   currentProfile=null;
+  }
+  updateLoginUI();
+ });
+}
+
+async function ensureProfile(){
+ if(!currentUser)return;
+
+ let {data,error}=await sb.from("public_players")
+ .select("*").eq("id",currentUser.id).maybeSingle();
+
+ if(data){
+  currentProfile=data;
+  return;
+ }
+
+ // The database trigger should create this profile.
+ // Never expose Discord ID or service-role credentials here.
+ await new Promise(resolve=>setTimeout(resolve,1200));
+
+ const result=await sb.from("public_players")
+ .select("*").eq("id",currentUser.id).maybeSingle();
+
+ currentProfile=result.data||null;
+ if(!currentProfile){
+  toast("Profile is not available yet. Please contact BTN management.");
+ }
+}
+
+function updateLoginUI(){
+ const logged=!!currentUser;
+ document.getElementById("menuLogin").hidden=logged;
+ document.getElementById("menuProfile").hidden=!logged;
+ document.getElementById("heroLogin").hidden=logged;
+ document.getElementById("heroProfile").hidden=!logged;
+}
+
+/* =========================================
+   LOAD DATABASE DATA
+========================================= */
+
+async function loadData(){
+ try{
+  const results=await Promise.all([
+   sb.from("public_players").select("*"),
+   sb.from("gamemodes").select("*").order("id"),
+   sb.from("player_tiers").select("*"),
+   sb.from("player_points").select("*"),
+   sb.from("testers").select("*"),
+   sb.from("retired_players").select("*"),
+   sb.from("blacklist").select("*"),
+   sb.from("leaderboard_top3").select("*")
+  ]);
+
+  const names=[
+   "Players","Gamemodes","Player tiers","Points",
+   "Testers","Retired players","Blacklist","Top 3"
+  ];
+
+  results.forEach((r,i)=>{
+   if(r.error)console.error(names[i],r.error.message);
+  });
+
+  players=results[0].data||[];
+  gamemodes=results[1].data||[];
+  tiers=results[2].data||[];
+  points=results[3].data||[];
+  testers=results[4].data||[];
+  retired=results[5].data||[];
+  blacklist=results[6].data||[];
+  top3=results[7].data||[];
+
+  updateStats();
+  buildTabs();
+  buildOwnerOptions();
+  renderBoard();
+ }catch(e){
+  console.error(e);
+  toast("Could not load website data. Check Supabase connection.");
+ }
+}
+
+function updateStats(){
+ document.getElementById("statPlayers").textContent=players.length;
+ document.getElementById("statRanked").textContent=activePlayers().length;
+ document.getElementById("statTesters").textContent=testers.length;
+}
+
+/* =========================================
+   LEADERBOARD
+========================================= */
+
+function buildTabs(){
+ const container=document.getElementById("boardTabs");
+ const names=["Overall",...MODES,"Retired"];
+ container.innerHTML=names.map(name=>
+  `<button class="tab ${boardMode.toLowerCase()===name.toLowerCase()?"active":""}"
+  onclick="selectBoard('${escapeHTML(name)}')">${escapeHTML(name)}</button>`
+ ).join("");
+
+ const select=document.getElementById("manageBoard");
+ select.innerHTML='<option value="overall">Overall</option>'+
+ MODES.map(m=>`<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
+}
+
+function selectBoard(name){
+ boardMode=name==="Retired"?"retired":name==="Overall"?"overall":name;
+ buildTabs();
+ renderBoard();
+}
+
+function rankedRows(){
+ if(boardMode==="retired"){
+  return retired.map(r=>({
+   player:players.find(p=>p.id===r.player_id),
+   points:overallPoints(r.player_id),
+   tier:bestTier(r.player_id)
+  })).filter(r=>r.player);
+ }
+
+ const gmId=boardMode==="overall"?null:modeId(boardMode);
+ if(boardMode!=="overall"&&!gmId)return [];
+
+ const eligible=activePlayers();
+
+ const manual=top3.filter(t=>
+  t.leaderboard_key.toLowerCase()===boardMode.toLowerCase()
+ );
+
+ const manualIds=new Set(manual.map(t=>t.player_id));
+ const rows=eligible.map(p=>({
+  player:p,
+  points:gmId?playerPoints(p.id,gmId):overallPoints(p.id),
+  tier:gmId?playerTier(p.id,gmId):bestTier(p.id)
+ }));
+
+ rows.sort((a,b)=>{
+  if(b.points!==a.points)return b.points-a.points;
+  return tierScore(a.tier)-tierScore(b.tier);
+ });
+
+ const ordered=[];
+ for(let position=1;position<=3;position++){
+  const entry=manual.find(t=>Number(t.position)===position);
+  if(entry){
+   const p=players.find(p=>p.id===entry.player_id);
+   if(p)ordered.push({
+    player:p,
+    points:gmId?playerPoints(p.id,gmId):overallPoints(p.id),
+    tier:gmId?playerTier(p.id,gmId):bestTier(p.id),
+    fixedPosition:position
+   });
+  }
+ }
+
+ rows.filter(r=>!manualIds.has(r.player.id))
+ .forEach(r=>ordered.push(r));
+
+ return ordered;
+}
+
+function renderBoard(){
+ const isRetired=boardMode==="retired";
+ const gmId=boardMode==="overall"||isRetired?null:modeId(boardMode);
+ document.getElementById("boardTitle").textContent=
+ boardMode==="overall"?"Overall Rankings":isRetired?"Retired Players":boardMode+" Rankings";
+
+ let rows=rankedRows();
+ const query=(document.getElementById("boardSearch")?.value||"").toLowerCase();
+ rows=rows.filter(r=>r.player.username.toLowerCase().includes(query));
+
+ const podium=document.getElementById("podium");
+ if(isRetired){
+  podium.innerHTML="";
+ }else{
+  const top=rows.slice(0,3);
+  podium.innerHTML=top.map((r,i)=>`
+   <div class="podium-card">
+    <div class="place">${["🥇 TOP 1","🥈 TOP 2","🥉 TOP 3"][i]}</div>
+    <img src="${escapeHTML(avatar(r.player))}" alt="">
+    <div style="font-weight:900">${escapeHTML(r.player.username)}</div>
+    <div class="small">${escapeHTML(r.tier||"No Tier")}</div>
+    <div class="points">${r.points} pts</div>
+   </div>`).join("");
+ }
+
+ const tbody=document.getElementById("boardRows");
+ if(!rows.length){
+  tbody.innerHTML='<tr><td colspan="4" class="empty">No players found.</td></tr>';
+  return;
+ }
+
+ tbody.innerHTML=rows.map((r,i)=>{
+  const position=r.fixedPosition||i+1;
+  return `<tr>
+   <td><span class="rank ${position===1?"gold":position===2?"silver":position===3?"bronze":""}">#${position}</span></td>
+   <td><div class="player"><img class="avatar" src="${escapeHTML(avatar(r.player))}"><span>${escapeHTML(r.player.username)}</span></div></td>
+   <td><span class="pill tier">${escapeHTML(r.tier||"Rookie")}</span><div class="small">${escapeHTML(titleFor(r.tier))}</div></td>
+   <td class="points">${r.points} pts</td>
+  </tr>`;
+ }).join("");
+}
+
+/* =========================================
+   PROFILES
+========================================= */
+
+function renderProfiles(){
+ const q=(document.getElementById("profileSearch")?.value||"").toLowerCase();
+ const list=players.filter(p=>p.username.toLowerCase().includes(q));
+ const container=document.getElementById("profileGrid");
+
+ if(!list.length){
+  container.innerHTML='<div class="panel empty">No profiles found.</div>';
+  return;
+ }
+
+ container.innerHTML=list.map(p=>{
+  const playerTiers=tiers.filter(t=>t.player_id===p.id);
+  return `<div class="panel">
+   <div class="profile-card">
+    <img src="${escapeHTML(avatar(p))}">
+    <div><h2>${escapeHTML(p.username)}</h2>
+    <span class="pill">${playerTiers.length?"Ranked Player":"Rookie"}</span></div>
+   </div>
+   <div class="section">
+    <div class="muted">Overall Points</div>
+    <div class="stat">${overallPoints(p.id)}</div>
+   </div>
+   <div class="section">
+    ${playerTiers.length?playerTiers.map(t=>{
+     const gm=gamemodes.find(g=>Number(g.id)===Number(t.gamemode_id));
+     return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+      <span>${escapeHTML(gm?.name||"Gamemode")}</span>
+      <span class="pill tier">${escapeHTML(t.tier)}</span>
+     </div>`;
+    }).join(""):'<span class="small">No tiers assigned yet.</span>'}
+   </div>
+  </div>`;
+ }).join("");
+}
+
+/* =========================================
+   TESTERS / RETIRED / BLACKLIST
+========================================= */
+
+function renderTesters(){
+ const box=document.getElementById("testerGrid");
+ if(!testers.length){
+  box.innerHTML='<div class="panel empty">No testers have been added yet.</div>';
+  return;
+ }
+ box.innerHTML=testers.map(t=>{
+  const p=players.find(p=>p.id===t.player_id);
+  if(!p)return "";
+  const names=(t.testing_gamemodes||[]).map(id=>
+   gamemodes.find(g=>Number(g.id)===Number(id))?.name
+  ).filter(Boolean);
+  return `<div class="panel">
+   <div class="profile-card"><img src="${escapeHTML(avatar(p))}">
+   <div><h2>${escapeHTML(p.username)}</h2><span class="pill">VERIFIED TESTER</span></div></div>
+   <p class="muted">Testing Gamemodes</p>
+   <div>${names.map(n=>`<span class="pill">${escapeHTML(n)}</span>`).join(" ")||"Not assigned"}</div>
+  </div>`;
+ }).join("");
+}
+
+function renderRetired(){
+ const box=document.getElementById("retiredGrid");
+ if(!retired.length){
+  box.innerHTML='<div class="panel empty">No retired players.</div>';return;
+ }
+ box.innerHTML=retired.map(r=>{
+  const p=players.find(p=>p.id===r.player_id);
+  if(!p)return "";
+  return `<div class="panel profile-card">
+   <img src="${escapeHTML(avatar(p))}">
+   <div><h2>${escapeHTML(p.username)}</h2><span class="pill">RETIRED</span>
+   <div class="small">Former ranked player</div></div>
+  </div>`;
+ }).join("");
+}
+
+function renderBlacklist(){
+ const box=document.getElementById("blacklistGrid");
+ if(!blacklist.length){
+  box.innerHTML='<div class="panel empty">No blacklist records.</div>';return;
+ }
+ box.innerHTML=blacklist.map(r=>{
+  const p=players.find(p=>p.id===r.player_id);
+  if(!p)return "";
+  return `<div class="panel">
+   <div class="profile-card"><img src="${escapeHTML(avatar(p))}">
+   <div><h2>${escapeHTML(p.username)}</h2><span class="pill" style="color:#ff8591">BLACKLISTED</span></div></div>
+   <p class="muted">${escapeHTML(r.reason||"No reason provided")}</p>
+  </div>`;
+ }).join("");
+}
+
+/* =========================================
+   MY PROFILE
+========================================= */
+
+function renderMyProfile(){
+ const box=document.getElementById("myProfileBox");
+ if(!currentUser){
+  box.innerHTML='<p class="muted">Login with Discord to view your profile.</p><button class="btn discord" onclick="loginDiscord()">Login with Discord</button>';
+  return;
+ }
+
+ if(!currentProfile){
+  box.innerHTML='<p class="muted">Your profile is loading or has not been created yet.</p><button class="btn" onclick="ensureProfile().then(renderMyProfile)">Refresh Profile</button>';
+  return;
+ }
+
+ const myTiers=tiers.filter(t=>t.player_id===currentUser.id);
+ box.innerHTML=`
+  <div class="profile-card">
+   <img src="${escapeHTML(avatar(currentProfile))}">
+   <div><h2>${escapeHTML(currentProfile.username)}</h2>
+   <span class="pill">BTN PLAYER</span></div>
+  </div>
+  <div class="grid section">
+   <div class="panel"><div class="muted">Overall Points</div><div class="stat">${overallPoints(currentUser.id)}</div></div>
+   <div class="panel"><div class="muted">Assigned Tiers</div><div class="stat">${myTiers.length}</div></div>
+   <div class="panel"><div class="muted">Highest Title</div><div class="stat" style="font-size:18px">${escapeHTML(titleFor(bestTier(currentUser.id)))}</div></div>
+  </div>
+  ${myTiers.map(t=>{
+   const gm=gamemodes.find(g=>Number(g.id)===Number(t.gamemode_id));
+   return `<p>${escapeHTML(gm?.name||"Gamemode")} — <span class="pill tier">${escapeHTML(t.tier)}</span></p>`;
+  }).join("")}
+  <button class="btn" onclick="logoutDiscord()">Logout</button>`;
+}
+
+/* =========================================
+   OWNER PANEL AUTHENTICATION
+========================================= */
+
+async function ownerLogin(){
+ const password=document.getElementById("ownerPassword").value;
+ if(!password){toast("Enter your owner password.");return;}
+
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/owner-auth",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+SUPABASE_KEY
+   },
+   body:JSON.stringify({password})
+  });
+
+  const data=await response.json();
+  if(!response.ok){
+   toast(data.error||data.message||"Owner login failed.");
+   return;
+  }
+
+  ownerToken=data.token||data.access_token;
+  if(!ownerToken){
+   toast("No owner token returned. Check owner-auth response.");
+   return;
+  }
+
+  document.getElementById("ownerLoginBox").hidden=true;
+  document.getElementById("ownerDashboard").hidden=false;
+  document.getElementById("ownerPassword").value="";
+  await refreshOwnerPlayers();
+  toast("Owner panel unlocked.");
+ }catch(e){
+  toast("Owner authentication error: "+e.message);
+ }
+}
+
+function ownerLogout(){
+ ownerToken=null;
+ document.getElementById("ownerLoginBox").hidden=false;
+ document.getElementById("ownerDashboard").hidden=true;
+ toast("Owner panel locked.");
+}
+
+function buildOwnerOptions(){
+ const playerSelect=document.getElementById("managePlayer");
+ if(!playerSelect)return;
+
+ playerSelect.innerHTML='<option value="">Select player</option>'+
+ players.map(p=>`<option value="${escapeHTML(p.id)}">${escapeHTML(p.username)}</option>`).join("");
+
+ const modeOptions=gamemodes.map(g=>
+  `<option value="${escapeHTML(g.id)}">${escapeHTML(g.name)}</option>`
+ ).join("");
+
+ document.getElementById("manageMode").innerHTML=modeOptions;
+ document.getElementById("testerModes").innerHTML=modeOptions;
+}
+
+async function refreshOwnerPlayers(){
+ if(!ownerToken)return;
+ await loadData();
+}
+
+/* =========================================
+   OWNER PANEL ACTIONS
+========================================= */
+
+async function manageAction(action,extra={}){
+ if(!ownerToken){toast("Unlock the Owner Panel first.");return;}
+
+ const playerId=document.getElementById("managePlayer").value;
+ const gm=document.getElementById("manageMode").value;
+ const tier=document.getElementById("manageTier").value;
+ const pts=Number(document.getElementById("managePoints").value);
+ const board=document.getElementById("manageBoard").value;
+ const position=Number(document.getElementById("managePosition").value);
+ const reason=document.getElementById("manageReason").value;
+
+ if(!playerId){toast("Select a player first.");return;}
+
+ const payload={action,player_id:playerId,...extra};
+
+ if(action==="set_points"){
+  if(!gm){toast("Select a gamemode.");return;}
+  if(!Number.isInteger(pts)||pts<0||pts>500){toast("Points must be between 0 and 500.");return;}
+  payload.gamemode_id=Number(gm);
+  payload.points=pts;
+ }
+
+ if(action==="set_tier"||action==="remove_tier"){
+  if(!gm){toast("Select a gamemode.");return;}
+  payload.gamemode_id=Number(gm);
+  if(action==="set_tier"){
+   if(!tier){toast("Select a tier.");return;}
+   payload.tier=tier;
+  }
+ }
+
+ if(action==="set_top3"||action==="remove_top3"){
+  payload.leaderboard_key=board;
+  payload.position=position;
+ }
+
+ if(action==="set_blacklist"&&extra.enabled){
+  if(!reason.trim()){toast("Enter a blacklist reason.");return;}
+  payload.reason=reason.trim();
+ }
+
+ if(action==="set_tester"){
+  payload.testing_gamemodes=
+  Array.from(document.getElementById("testerModes").selectedOptions)
+  .map(o=>Number(o.value));
+ }
+
+ try{
+  const {data,error}=await sb.functions.invoke("btn-owner-manage",{
+   body:payload,
+   headers:{Authorization:"Bearer "+ownerToken}
+  });
+
+  if(error){
+   console.error(error);
+   toast("Management action failed: "+error.message);
+   return;
+  }
+
+  if(data?.error){
+   toast(data.error);
+   return;
+  }
+
+  toast("Owner action completed.");
+  await loadData();
+ }catch(e){
+  console.error(e);
+  toast("Action error: "+e.message);
+ }
+}
+
+/* =========================================
+   INITIAL STARTUP
+========================================= */
+
+async function startBTN(){
+ await loadAuth();
+ await loadData();
+
+ if(currentUser){
+  renderMyProfile();
+ }
+}
+
+startBTN();
+</script>
+</body>
+</html>
